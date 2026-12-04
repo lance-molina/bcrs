@@ -1,0 +1,26 @@
+# Files that Git must NOT upload to GitHub
+
+# Temporary database connection test
+test_db.php
+
+# Private progress note
+PROGRESS.md
+DESIGN.md
+
+# Zip files, for example downloaded copies of the code
+*.zip
+
+# Log and backup files
+*.log
+*.bak
+*.tmp
+
+# Windows and macOS system files
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editor settings
+.vscode/
+.idea/
+*.swp

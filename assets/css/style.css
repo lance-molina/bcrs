@@ -1,0 +1,1148 @@
+/* assets/css/style.css
+   Plain CSS for the whole system. No internet needed: the icons and the fonts are saved inside
+   the project (assets/vendor and assets/fonts).
+
+   Look: a quiet white and slate canvas. Navy (the blue of the City of Imus) is for actions and
+   for the page you are on. Emerald (the green of the City of Imus) is for "done" and for the
+   "this month" figures. Everything else is grey, so the colour always means something.
+
+   Order of this file: fonts, colours, base, header, page parts, cards, tables, forms, buttons,
+   badges, alerts, sign in pages, certificate, small screens, printing. */
+
+/* ---------- Fonts (licence files are beside the font files; all are SIL OFL 1.1) ---------- */
+@font-face {
+    font-family: "Inclusive Sans";           /* text and screens */
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+    src: url("../fonts/inclusive-sans-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+                   U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+                   U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Bricolage Grotesque";      /* headings and the big numbers */
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("../fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+                   U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+                   U+FEFF, U+FFFD;
+}
+
+/* The peso sign (U+20B1) is only in this file. Inclusive Sans does not have it, so
+   Bricolage Grotesque is listed as its second font below. (The big dashboard amounts use it too.) */
+@font-face {
+    font-family: "Bricolage Grotesque";
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("../fonts/bricolage-grotesque-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+                   U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+                   U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* IBM Plex Mono: request numbers, dates and amounts. Regular and semibold, in two files each.
+   The "ext" files hold the peso sign (U+20B1), so amounts use the same font as their digits. */
+@font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+                   U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+                   U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+                   U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+                   U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/ibm-plex-mono-latin-ext-400-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+                   U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+                   U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/ibm-plex-mono-latin-ext-600-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+                   U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+                   U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ---------- Colours, sizes and fonts (change them here) ---------- */
+:root {
+    /* Surfaces */
+    --bg-canvas:  #f8f9fb;   /* the page */
+    --bg-surface: #ffffff;   /* cards, tables, the header */
+    --bg-subtle:  #f2f4f7;   /* table headings, hover on the menu */
+    --row-hover:  #fafbfc;
+
+    /* Lines */
+    --border-subtle: rgba(15, 23, 42, 0.08);
+    --border-strong: rgba(15, 23, 42, 0.16);
+
+    /* Text. --ink-muted is only for text on white or on the page, never on --bg-subtle. */
+    --ink-primary:   #0f172a;
+    --ink-secondary: #475569;
+    --ink-muted:     #64748b;
+
+    /* Brand */
+    --brand-navy:        #11186b;
+    --brand-navy-hover:  #1b2594;
+    --brand-navy-soft:   #eef0fd;
+    --brand-green:       #0d8a43;   /* stripes and icons, not small text */
+    --brand-green-text:  #0a5e2e;   /* green that is readable as text */
+    --brand-green-soft:  #ecfdf3;
+
+    /* Messages */
+    --danger:        #c62828;
+    --danger-text:   #9b1c1c;
+    --danger-soft:   #fef2f2;
+    --warning-text:  #8a4b00;
+    --warning-soft:  #fffbeb;
+    --amber:         #b7791f;       /* the edge of the "oldest" row */
+    --teal-text:     #0b5560;       /* the Released badge */
+    --teal-soft:     #effafb;
+
+    /* Corners */
+    --r-xl:   24px;
+    --r-lg:   16px;
+    --r-md:   10px;
+    --r-sm:    8px;
+    --r-pill: 9999px;
+
+    /* Shadows: a hairline first, a soft shadow only when something lifts */
+    --shadow-xs:   0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-sm:   0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+    --shadow-hero: 0 0 0 1px rgba(15, 23, 42, 0.06), 0 16px 40px -8px rgba(15, 23, 42, 0.08),
+                   0 4px 12px -2px rgba(15, 23, 42, 0.04);
+
+    --ease: 160ms cubic-bezier(0.23, 1, 0.32, 1);   /* strong ease-out: movement starts at once */
+    --focus-ring: color-mix(in srgb, var(--brand-navy) 15%, transparent);
+
+    /* Fonts. Bricolage Grotesque comes second in the text stack so the peso sign always has a font. */
+    --font-sans:    "Inclusive Sans", "Bricolage Grotesque", "Segoe UI", system-ui, Arial, sans-serif;
+    --font-display: "Bricolage Grotesque", "Inclusive Sans", "Segoe UI", system-ui, sans-serif;
+    --font-mono:    "IBM Plex Mono", Consolas, "Courier New", monospace;
+    --font-cert:    Cambria, Georgia, "Times New Roman", serif;   /* only the printed certificate */
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+
+/* Always keep room for the scroll bar. Without this, a short page (no scroll bar) is wider
+   than a long page (scroll bar), and the centred header and content jump sideways. */
+html { scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+@supports not (scrollbar-gutter: stable) {
+    html { overflow-y: scroll; }    /* older browsers: always show the scroll bar */
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;              /* keeps the footer at the bottom */
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink-primary);
+    background: var(--bg-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3 {
+    font-family: var(--font-display);
+    color: var(--ink-primary);
+    text-wrap: balance;
+}
+
+h1 { margin: 0; font-size: clamp(1.6rem, 1.3rem + 0.9vw, 2rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.12; }
+h2 { margin: 28px 0 8px; font-size: 1.1rem; font-weight: 650; letter-spacing: -0.025em; line-height: 1.25; }
+
+p { margin: 0 0 1em; }
+strong { font-weight: 650; }
+
+a { color: var(--brand-navy); text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+a:hover { color: var(--brand-navy-hover); text-decoration-color: currentColor; }
+
+/* A clear outline when the keyboard is used */
+a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--brand-navy);
+    outline-offset: 2px;
+}
+
+/* For numbers, so digits line up in columns */
+.mono {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    font-variant-ligatures: none;
+}
+
+.text-right { text-align: right; }
+.nowrap { white-space: nowrap; }
+
+.container {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* Quiet wave motif: Log in and Register get the full picture, other pages a faint corner behind the content */
+body.is-auth {
+    background: #f0ebd9 url("../images/waves.svg") center / cover no-repeat fixed;
+}
+body:not(.is-auth)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url("../images/waves-corner.svg") top right / min(520px, 70vw) auto no-repeat;
+}
+
+main.container { flex: 1; padding-top: 32px; padding-bottom: 56px; }
+
+/* ---------- Header: one bar, always the same height ---------- */
+.site-header {
+    position: relative;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.86);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+/* The bar stays at the top while you scroll, but only on screens wide enough to have room */
+@media (min-width: 769px) {
+    .site-header {
+        position: sticky;
+        top: 0;
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+    }
+}
+
+.header-bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand menu user";
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 4px;
+    min-height: 64px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.brand {
+    grid-area: brand;
+    justify-self: start;            /* the link is only as wide as the seal and the name */
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    color: var(--ink-primary);
+    text-decoration: none;
+}
+.brand:hover { color: var(--ink-primary); }
+
+.seal { width: 34px; height: 34px; flex: none; }
+
+.brand-text { display: block; min-width: 0; line-height: 1.2; }
+.brand-text strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+}
+.brand-text span {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.72rem;
+    line-height: 1.3;
+    color: var(--ink-muted);
+}
+
+/* Menu: grey links with an icon; the page you are on is a soft navy pill */
+.menu {
+    grid-area: menu;
+    justify-self: center;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+}
+
+.menu a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: var(--r-sm);
+    transition: background-color var(--ease), color var(--ease);
+}
+.menu a > i { width: 1.1em; text-align: center; opacity: 0.72; }
+
+.menu a:hover { background: var(--bg-subtle); color: var(--ink-primary); }
+.menu a.active { background: var(--brand-navy-soft); color: var(--brand-navy); font-weight: 600; }
+.menu a.active > i { opacity: 1; }
+
+.user-box { grid-area: user; justify-self: end; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.user-box form { margin: 0; }
+
+.user-name {
+    display: block;
+    max-width: 200px;               /* a longer name ends with ... */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    color: var(--ink-primary);
+}
+.user-name > i { margin-right: 6px; color: var(--ink-muted); }
+.user-role { color: var(--ink-muted); }
+
+/* Not enough room for brand, menu and name on one line (the clerk has five links):
+   the menu gets its own row */
+@media (max-width: 1279px) {
+    .header-bar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "brand user" "menu menu";
+    }
+    .menu { justify-self: start; margin: 0 -10px 4px; }
+}
+
+/* ---------- Footer: one quiet row ---------- */
+.site-footer { background: var(--bg-surface); border-top: 1px solid var(--border-subtle); }
+.footer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-top: 14px; padding-bottom: 14px; }
+.footer-logos { display: flex; align-items: center; gap: 12px; }
+.footer-logos img { width: auto; }
+.footer-seal { height: 28px; }
+.footer-city { height: 40px; }    /* the City of Imus logo is tall and narrow, so it needs more height */
+.footer-row p { margin: 0; font-size: 0.8125rem; color: var(--ink-muted); }
+
+/* ---------- Page heading: title and short line on the left, main action on the right ---------- */
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-bottom: 24px;
+}
+.page-sub { max-width: 62ch; margin: 8px 0 0; color: var(--ink-secondary); text-wrap: pretty; }
+
+/* Pages that hold one short form */
+.page-narrow { width: 100%; max-width: 640px; margin: 0 auto; }
+
+.report-meta { margin: 0 0 16px; color: var(--ink-secondary); }
+.report-meta strong { color: var(--ink-primary); }
+
+.report-totals { margin: 16px 0 20px; color: var(--ink-secondary); }
+.report-totals strong { color: var(--ink-primary); }
+
+/* ---------- Card (white box) ---------- */
+.card {
+    margin-bottom: 20px;
+    padding: 24px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-xs);
+}
+
+.card-narrow { max-width: 640px; margin-left: auto; margin-right: auto; }
+.page-narrow > .card { max-width: none; }
+
+/* ---------- Dashboard cards ---------- */
+.stat-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 32px 24px;
+}
+.stat-groups h2 { margin: 0 0 12px; font-size: 1rem; color: var(--ink-secondary); }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+
+.stats .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label arrow" "number icon";
+    align-items: end;
+    row-gap: 14px;
+    column-gap: 12px;
+    margin: 0;
+    padding: 18px 20px 20px;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color var(--ease), box-shadow var(--ease), transform var(--ease);
+}
+
+.stat-label {
+    grid-area: label;
+    align-self: start;
+    min-height: 2.6em;              /* room for two lines, so the numbers line up in every card */
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+}
+
+.stat-number {
+    grid-area: number;
+    overflow-wrap: anywhere;
+    font-family: var(--font-display);
+    font-size: 2.1rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-primary);
+}
+
+/* The icon sits in a soft round well */
+.stats .card > i {
+    grid-area: icon;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 0.95rem;
+    color: var(--brand-navy);
+    background: var(--brand-navy-soft);
+    border-radius: 50%;
+}
+.stats-month .card > i { color: var(--brand-green-text); background: var(--brand-green-soft); }
+
+/* Small arrow in the corner: it shows that the whole box opens a page */
+.stat-arrow {
+    grid-area: arrow;
+    align-self: start;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    transition: transform var(--ease), color var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+.stats a.card:hover {
+    border-color: color-mix(in srgb, var(--brand-navy) 28%, transparent);
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+}
+.stats a.card:hover .stat-arrow { color: var(--brand-navy); transform: translateX(3px); }
+}
+.stats a.card:focus-visible { outline: 2px solid var(--brand-navy); outline-offset: 2px; }
+
+/* ---------- Table ---------- */
+.table-wrap {
+    overflow-x: auto;               /* scrolls on small screens */
+    margin-bottom: 20px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-xs);
+}
+
+/* The box scrolls sideways on small screens, so the keyboard must be able to reach it */
+.table-wrap:focus-visible { outline: 2px solid var(--brand-navy); outline-offset: 2px; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+.table-wide { min-width: 880px; }
+
+th, td {
+    padding: 14px 16px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+thead th {
+    padding-top: 11px;
+    padding-bottom: 11px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink-secondary);
+    background: var(--bg-subtle);
+}
+
+/* Tables that list facts: the left cell is the name of the fact */
+tbody th { width: 36%; font-weight: 600; color: var(--ink-secondary); background: var(--bg-subtle); }
+
+tbody tr:last-child > * { border-bottom: 0; }
+tbody tr:hover td { background: var(--row-hover); }
+
+tfoot th, tfoot td {
+    font-weight: 700;
+    color: var(--ink-primary);
+    background: var(--bg-subtle);
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 0;
+}
+
+/* First row of the Pending and For Approval lists: the request that has waited the longest */
+.oldest-row td:first-child { box-shadow: inset 3px 0 0 var(--amber); }
+.oldest-tag {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    margin-top: 6px;
+    padding: 1px 8px;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--warning-text);
+    background: var(--warning-soft);
+    border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent);
+    border-radius: var(--r-pill);
+}
+
+/* The detail table inside a card does not need a second frame */
+.card .table-wrap { border-radius: var(--r-md); box-shadow: none; }
+
+/* Message shown when a list is empty */
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 20px;
+    padding: 44px 24px;
+    text-align: center;
+    color: var(--ink-secondary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-xs);
+}
+.empty > i {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.15rem;
+    color: var(--brand-navy);
+    background: var(--brand-navy-soft);
+    border-radius: 50%;
+}
+
+/* ---------- Form ---------- */
+.form-group { margin-bottom: 18px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+
+label { display: block; margin-bottom: 6px; font-size: 0.875rem; font-weight: 600; }
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="number"],
+select,
+textarea {
+    display: block;
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    font: inherit;
+    color: var(--ink-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-md);
+    transition: border-color var(--ease), box-shadow var(--ease);
+}
+
+/* Password box with the show/hide eye button inside its right edge */
+.password-field { position: relative; }
+.password-field input { padding-right: 46px; }
+.password-toggle {
+    position: absolute; top: 0; right: 0;
+    width: 44px; height: 100%;
+    display: grid; place-items: center;
+    color: var(--ink-secondary); background: none; border: 0; border-radius: 0 var(--r-md) var(--r-md) 0;
+    cursor: pointer;
+    transition: color var(--ease), transform var(--ease);
+}
+.password-toggle:hover { color: var(--brand-navy); }
+.password-toggle:active { transform: scale(0.92); }
+.password-toggle:focus-visible { outline: 2px solid var(--brand-navy); outline-offset: -3px; }
+
+textarea { height: auto; min-height: 104px; padding: 10px 12px; line-height: 1.5; resize: vertical; }
+
+/* Drop-down with our own arrow, so it looks the same everywhere */
+select {
+    padding-right: 38px;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23475569' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+}
+
+input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var(--ink-primary) 28%, transparent); }
+
+/* The focus ring is a border and a soft halo. The transparent outline is the one people with
+   Windows high contrast colours see. */
+input:focus, select:focus, textarea:focus {
+    border-color: var(--brand-navy);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+}
+
+input:disabled, select:disabled, textarea:disabled {
+    color: var(--ink-muted);
+    background: var(--bg-subtle);
+    cursor: not-allowed;
+}
+
+/* A field with an error message gets a red border */
+.form-group:has(.field-error) :is(input, select, textarea) { border-color: var(--danger); }
+.form-group:has(.field-error) :is(input, select, textarea):focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 15%, transparent);
+}
+
+.hint { font-size: 0.8125rem; line-height: 1.45; color: var(--ink-muted); text-wrap: pretty; }
+.form-group .hint { display: block; margin: 6px 0 0; }
+.form-group label + .hint { margin: -2px 0 8px; }
+
+.field-error {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--danger-text);
+}
+
+.fee-note { margin: 8px 0 0; font-size: 0.875rem; color: var(--ink-secondary); }
+
+/* Filter forms: a toolbar card with the controls in one row */
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 16px;
+}
+.filter-form .form-group { margin-bottom: 0; }
+.filter-form label { margin-bottom: 4px; font-size: 0.8125rem; color: var(--ink-secondary); }
+.filter-form input, .filter-form select { height: 40px; min-width: 150px; }   /* same height, so boxes line up */
+.filter-form input[type="number"] { width: 120px; min-width: 0; }
+
+/* ---------- Buttons ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 18px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+    background: var(--brand-navy);
+    border: 1px solid var(--brand-navy);
+    border-radius: var(--r-md);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--ease), border-color var(--ease), color var(--ease);
+}
+.btn:hover { color: #fff; background: var(--brand-navy-hover); border-color: var(--brand-navy-hover); }
+
+.btn-secondary { color: var(--ink-primary); background: var(--bg-surface); border-color: var(--border-strong); }
+.btn-secondary:hover { color: var(--ink-primary); background: var(--bg-subtle); border-color: var(--border-strong); }
+
+/* Quiet button (Log out) */
+.btn-light { color: var(--ink-secondary); background: transparent; border-color: var(--border-strong); }
+.btn-light:hover { color: var(--ink-primary); background: var(--bg-subtle); border-color: var(--border-strong); }
+
+.btn-danger { color: #fff; background: var(--danger); border-color: var(--danger); }
+.btn-danger:hover { color: #fff; background: #a81f1f; border-color: #a81f1f; }
+
+/* Red text on white: for a step that can be undone by not pressing the next button */
+.btn-ghost-danger {
+    color: var(--danger-text);
+    background: var(--bg-surface);
+    border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+}
+.btn-ghost-danger:hover { color: var(--danger-text); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+
+.btn:active { transform: scale(0.97); }
+.btn { transition: background-color var(--ease), border-color var(--ease), color var(--ease), transform var(--ease); }
+
+.btn-small { min-height: 32px; padding: 4px 12px; font-size: 0.8125rem; border-radius: var(--r-sm); }
+.btn-block { width: 100%; }
+
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Row actions (Forward / Approve, and Reject) */
+.row-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.row-actions form { margin: 0; }
+
+/* Reject: a button that opens the reason box. The form inside is the same as before. */
+.reject-disclosure > summary { list-style: none; user-select: none; }
+.reject-disclosure > summary::-webkit-details-marker { display: none; }
+.reject-disclosure[open] { flex-basis: 100%; }
+.reject-disclosure[open] > summary { background: var(--danger-soft); }
+
+.reject-form {
+    width: 250px;                   /* a fixed width, so the Actions column grows instead of cutting the box */
+    margin: 8px 0 0;
+    padding: 10px;
+    background: var(--danger-soft);
+    border: 1px solid color-mix(in srgb, var(--danger) 18%, transparent);
+    border-radius: var(--r-md);
+}
+.reject-form label { margin-bottom: 4px; font-size: 0.75rem; color: var(--danger-text); }
+.reject-row { display: flex; gap: 6px; }
+.reject-form input[type="text"] { height: 32px; min-width: 0; padding: 0 10px; font-size: 0.8125rem; border-radius: var(--r-sm); }
+.reject-disclosure .field-error { margin-top: 6px; }
+
+/* ---------- Status badges (icon + word, so colour is never the only sign) ---------- */
+.badge {
+    --badge-ink: var(--ink-secondary);
+    --badge-bg: var(--bg-subtle);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--badge-ink);
+    background: var(--badge-bg);
+    border: 1px solid color-mix(in srgb, var(--badge-ink) 22%, transparent);
+    border-radius: var(--r-pill);
+}
+
+.badge-pending      { --badge-ink: var(--warning-text);     --badge-bg: var(--warning-soft); }
+.badge-for-approval { --badge-ink: var(--brand-navy);       --badge-bg: var(--brand-navy-soft); }
+.badge-approved     { --badge-ink: var(--brand-green-text); --badge-bg: var(--brand-green-soft); }
+.badge-rejected     { --badge-ink: var(--danger-text);      --badge-bg: var(--danger-soft); }
+.badge-released     { --badge-ink: var(--teal-text);        --badge-bg: var(--teal-soft); }
+.badge-cancelled    { --badge-ink: var(--ink-secondary);    --badge-bg: var(--bg-subtle); }
+
+/* Reason of a rejection, under its badge: a very light red note with a thin outline */
+.remarks {
+    display: block;
+    max-width: 280px;
+    margin-top: 8px;
+    padding: 8px 12px;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: #7f1d1d;
+    background: var(--danger-soft);
+    border: 1px solid color-mix(in srgb, var(--danger) 16%, transparent);
+    border-radius: var(--r-md);
+}
+
+/* ---------- Alerts (flash messages and errors) ---------- */
+.alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    font-weight: 500;
+    border: 1px solid;
+    border-radius: var(--r-md);
+}
+.alert > i { margin-top: 0.25em; }
+
+.alert-success {
+    color: var(--brand-green-text);
+    background: var(--brand-green-soft);
+    border-color: color-mix(in srgb, var(--brand-green) 28%, transparent);
+}
+.alert-error {
+    color: var(--danger-text);
+    background: var(--danger-soft);
+    border-color: color-mix(in srgb, var(--danger) 25%, transparent);
+}
+
+/* ---------- Log in and Register: a centred card, no menu ---------- */
+.auth-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px 56px;
+}
+
+.auth-wrap { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 420px; }
+.auth-register { max-width: 480px; }
+.auth-wrap .alert { margin-bottom: 0; }
+
+.auth-card {
+    padding: 36px 32px;
+    background: var(--bg-surface);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-hero);
+}
+
+.auth-seal { display: block; width: 56px; height: 56px; margin: 0 auto 16px; }
+.auth-card h1 { font-size: 1.65rem; text-align: center; }
+.auth-sub { margin: 6px 0 24px; text-align: center; color: var(--ink-muted); }
+
+.auth-card input[type="text"],
+.auth-card input[type="email"],
+.auth-card input[type="password"],
+.auth-card input[type="date"],
+.auth-card select { height: 44px; }
+.auth-card .btn { min-height: 44px; }
+
+.auth-switch { margin: 20px 0 0; text-align: center; font-size: 0.9rem; color: var(--ink-secondary); }
+
+/* Demo accounts: a small tray under the card. Choosing one only fills in the form. */
+.demo-tray {
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.82);   /* readable over the wave art */
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--r-lg);
+}
+
+.demo-tray > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    list-style: none;
+    cursor: pointer;
+    border-radius: var(--r-md);
+}
+.demo-tray > summary::-webkit-details-marker { display: none; }
+.demo-tray > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin: -3px 4px 0 auto;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform var(--ease);
+}
+.demo-tray[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
+
+.demo-tray > p { margin: 0 12px 10px; font-size: 0.8125rem; color: var(--ink-muted); }
+.demo-tray ul { display: grid; gap: 8px; margin: 0; padding: 0 8px 8px; list-style: none; }
+
+/* Each account is a button that fills in the log in form */
+.demo-account {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    row-gap: 2px;
+    width: 100%;
+    padding: 10px 14px;
+    font: inherit;
+    text-align: left;
+    color: var(--ink-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-md);
+    cursor: pointer;
+    transition: border-color var(--ease), box-shadow var(--ease);
+}
+.demo-account:hover {
+    border-color: color-mix(in srgb, var(--brand-navy) 28%, transparent);
+    box-shadow: var(--shadow-sm);
+}
+.demo-account:focus-visible { outline: 2px solid var(--brand-navy); outline-offset: 2px; }
+.demo-account strong { grid-column: 1; font-weight: 650; color: var(--brand-navy); }
+.demo-account span { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-secondary); overflow-wrap: anywhere; }
+.demo-account .demo-fill {
+    grid-column: 2;
+    grid-row: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--brand-green-text);
+}
+
+/* ---------- Certificate: a white sheet of paper on the grey page ---------- */
+.cert-actions { max-width: 794px; margin: 0 auto 20px; justify-content: center; }
+
+.certificate {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 794px;               /* A4 is 210 mm wide: 794 px */
+    aspect-ratio: 210 / 297;        /* A4 proportions; it grows if the text is longer */
+    margin: 0 auto 8px;
+    padding: 56px 64px 64px;
+    font-family: var(--font-cert);
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: #000;
+    background: #fff;
+    border: 1px solid var(--brand-navy);
+    box-shadow: var(--shadow-hero);
+    overflow-wrap: break-word;      /* very long words stay inside the border */
+}
+
+/* The second thin line of the double frame */
+.certificate::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid color-mix(in srgb, var(--brand-navy) 55%, transparent);
+    pointer-events: none;
+}
+
+.cert-header {
+    display: grid;
+    grid-template-columns: 96px 1fr 96px;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 3px double var(--brand-navy);
+    text-align: center;
+    line-height: 1.4;
+}
+
+.cert-seal  { width: 92px; height: 92px; justify-self: center; }
+.cert-office strong { font-size: 1.3rem; letter-spacing: 0.04em; text-transform: uppercase; }
+
+.cert-title {
+    margin: 40px 0 6px;
+    font-family: var(--font-cert);
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #000;
+    text-align: center;
+    text-transform: uppercase;
+}
+.cert-number { margin: 0; text-align: center; letter-spacing: 0.02em; }
+
+.cert-sample {
+    align-self: center;
+    margin: 16px 0 32px;
+    padding: 4px 14px;
+    border: 2px dashed var(--danger);
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: var(--danger);
+    text-align: center;
+}
+
+.cert-text { line-height: 2; text-indent: 40px; }
+
+/* Pushed to the bottom of the sheet, with room to sign above the line */
+.cert-signature { width: 280px; max-width: 100%; margin: auto 0 0 auto; padding-top: 72px; text-align: center; }
+
+.cert-signature-name {
+    border-top: 1px solid #000;     /* the line to sign above */
+    padding-top: 4px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+/* ---------- Tablets and phones ---------- */
+@media (max-width: 768px) {
+    .container { padding: 0 16px; }
+    main.container { padding-top: 24px; padding-bottom: 40px; }
+
+    /* Three short rows: the name, the person and Log out, and the menu as small pills */
+    .header-bar {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "brand" "user" "menu";
+        row-gap: 8px;
+        min-height: 0;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+    .user-box { justify-self: stretch; justify-content: space-between; gap: 8px; }
+    .user-name { flex: 1 1 auto; min-width: 0; max-width: none; }
+    .menu { justify-self: stretch; gap: 6px; margin: 0; }
+    .menu a {
+        padding: 7px 11px;
+        gap: 6px;
+        font-size: 0.85rem;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--r-pill);
+    }
+    .menu a.active { background: var(--brand-navy-soft); border-color: color-mix(in srgb, var(--brand-navy) 18%, transparent); }
+
+    .page-head { margin-bottom: 20px; }
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+    .card { padding: 20px; }
+    .footer-row { padding-top: 12px; padding-bottom: 12px; }
+
+    /* The resident's request list: one block per request, no sideways scrolling */
+    .table-stack { min-width: 0; }
+    .table-stack thead { display: none; }
+    .table-stack, .table-stack tbody, .table-stack tr { display: block; }
+    .table-stack tr { padding: 10px 0; border-bottom: 1px solid var(--border-strong); }
+    .table-stack tbody tr:last-child { border-bottom: 0; }
+    .table-stack td {
+        display: grid;
+        text-align: left;                                  /* also the right-aligned Fee cell */
+        grid-template-columns: minmax(108px, 38%) 1fr;     /* the name of the column, then the value */
+        gap: 8px;
+        align-items: start;
+        padding: 6px 16px;
+        border: 0;
+    }
+    .table-stack td::before {                    /* the column name, from data-label */
+        content: attr(data-label);
+        padding-top: 0.2em;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--ink-secondary);
+    }
+    .table-stack td:not([data-label]) { grid-template-columns: minmax(0, 1fr); }
+    .table-stack td:not([data-label])::before { display: none; }
+    .table-stack td:empty { display: none; }
+    .table-stack tbody tr:hover td { background: transparent; }
+
+    .filter-form .form-group { width: 100%; }
+    .filter-form input, .filter-form select,
+    .filter-form input[type="number"] { width: 100%; }
+
+    .auth-main { align-items: flex-start; padding-top: 24px; }
+    .auth-card { padding: 28px 20px; }
+
+    .certificate { aspect-ratio: auto; padding: 28px 20px 40px; }
+    .cert-header { grid-template-columns: 42px 1fr 42px; gap: 4px; font-size: 0.8rem; }
+    .cert-seal { width: 42px; height: 42px; }
+    .cert-office strong { font-size: 0.85rem; }
+    .cert-title { margin-top: 28px; font-size: 1.35rem; }
+    .cert-signature { padding-top: 56px; }
+}
+
+@media (max-width: 520px) {
+    .form-row { grid-template-columns: 1fr; }
+    .brand-text span { font-size: 0.7rem; }
+}
+
+/* Phones and tablets: buttons big enough for a finger */
+@media (pointer: coarse) {
+    .btn { min-height: 44px; }
+    .btn-small { min-height: 40px; }
+    .reject-form input[type="text"] { height: 40px; }
+    .menu a { min-height: 40px; }
+}
+
+/* Frosted or see-through surfaces become plain white when asked */
+@media (prefers-reduced-transparency: reduce) {
+    .site-header { background: var(--bg-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+    .card, .table-wrap, .empty { border-color: var(--border-strong); }
+}
+
+/* People who asked their computer for less movement get none */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+    .stats a.card:hover, .stats a.card:hover .stat-arrow, .btn:active { transform: none; }
+}
+
+/* ---------- Printing (certificate and reports) ---------- */
+@media print {
+    /* A4 paper with 14mm margins for the reports. The certificate page sets its own margin. */
+    @page { size: A4 portrait; margin: 14mm; }
+
+    body::before { display: none; }
+    .no-print, .site-header, .site-footer, .menu, .btn, button, summary, .alert {
+        display: none !important;
+    }
+
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+    body { display: block; min-height: 0; background: #fff; color: #000; }
+    .container, main.container { max-width: none; padding: 0; }
+    h1, h2 { color: #000; }
+    .page-head { margin-bottom: 8px; }
+    .page-sub { display: none; }       /* the how-to line is for the screen, not for the paper */
+    .report-meta, .report-meta strong, .report-totals, .report-totals strong { color: #000; }
+    .card { border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+
+    .table-wrap { overflow: visible; border: 0; border-radius: 0; box-shadow: none; }
+    .table-wide { min-width: 0; }
+    table { font-size: 9.5pt; }
+    th, td { padding: 5px 6px; border: 1px solid #000; color: #000; }
+    thead th, tfoot th, tfoot td { font-size: 8.5pt; background: #e5e7eb; border: 1px solid #000; }
+    tbody tr:last-child > * { border-bottom: 1px solid #000; }   /* the table ends with a line on paper */
+    tr { break-inside: avoid; }
+
+    /* One page of A4 paper */
+    .certificate {
+        width: auto;                      /* the 10mm margins make it narrower than the paper */
+        max-width: none;
+        aspect-ratio: auto;
+        min-height: calc(100vh - 22mm);   /* fill the paper, minus the 10mm margins */
+        margin: 10mm;
+        padding: 10mm 15mm;
+        font-size: 12pt;
+        box-shadow: none;
+    }
+    .cert-title { margin-top: 24px; }
+    .cert-sample { margin-bottom: 18px; }
+    .cert-text { line-height: 1.8; margin: 10px 0; }
+    /* pushed towards the bottom of the paper, with room to sign above the line */
+    .cert-signature { margin-top: auto; margin-bottom: 6mm; padding-top: 48px; }
+}
+[hidden] { display: none !important; }

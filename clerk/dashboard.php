@@ -1,0 +1,67 @@
+<?php
+// clerk/dashboard.php
+// Clerk home page: four count cards. Each card opens the matching page.
+
+require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_role('clerk');
+
+// Requests waiting for the clerk, and requests waiting to be released
+$stmt = $pdo->prepare('SELECT COUNT(*) FROM certificate_requests WHERE status = ?');
+
+$stmt->execute(['Pending']);
+$pending_count = (int) $stmt->fetchColumn();
+
+$stmt->execute(['Approved']);
+$approved_count = (int) $stmt->fetchColumn();
+
+// This month's releases and fees come from the same function as the Monthly Report,
+// so the two pages always show the same numbers
+$report         = monthly_report($pdo, (int) date('Y'), (int) date('n'));
+$released_count = array_sum(array_column($report, 'number_released'));
+$fees_total     = array_sum(array_column($report, 'total_fees'));
+
+// The four cards, in two groups. Each card: [icon, number, label, page it opens]
+$groups = [
+    'Waiting for action' => ['', [
+        ['hourglass-half', $pending_count,  'Pending requests',             '/clerk/pending.php'],
+        ['circle-check',   $approved_count, 'Approved waiting for release', '/clerk/approved.php'],
+    ]],
+    'This month: ' . date('F Y') => ['stats-month', [
+        ['file-circle-check', $released_count,    'Released this month',       '/clerk/release_log.php'],
+        ['peso-sign',         money($fees_total), 'Fees collected this month', '/clerk/monthly_report.php'],
+    ]],
+];
+
+$page_title = 'Dashboard';
+require __DIR__ . '/../includes/header.php';
+?>
+
+<div class="page-head">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="page-sub">What is waiting for you today, and how this month is going.</p>
+    </div>
+    <a class="btn" href="<?= e(BASE_URL) ?>/clerk/pending.php"><?= icon('hourglass-half') ?> Review pending</a>
+</div>
+
+<div class="stat-groups">
+    <?php foreach ($groups as $title => [$class, $cards]): ?>
+        <section>
+            <h2><?= e($title) ?></h2>
+            <div class="stats <?= e($class) ?>">
+                <?php foreach ($cards as [$icon, $number, $label, $path]): ?>
+                    <a class="card" href="<?= e(BASE_URL . $path) ?>">
+                        <?= icon($icon) ?>
+                        <span class="stat-number"><?= e($number) ?></span>
+                        <span class="stat-label"><?= e($label) ?></span>
+                        <!-- A small arrow shows that the whole box is a link -->
+                        <span class="stat-arrow" aria-hidden="true"><?= icon('arrow-right') ?></span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endforeach; ?>
+</div>
+
+<?php require __DIR__ . '/../includes/footer.php'; ?>

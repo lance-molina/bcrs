@@ -1,0 +1,2 @@
+# Apache: nobody may open or download the files in this folder through the browser
+Require all denied

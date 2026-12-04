@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 92" aria-hidden="true">
+  <!-- The same three greens, only the very top right corner, for the pages inside -->
+  <path fill="#1EBC61" d="M120 0C135 28 190 50 270 62C310 68 340 78 360 92V0Z"/>
+  <path fill="#009C41" d="M200 0C212 22 250 38 300 46C330 51 348 60 360 72V0Z"/>
+  <path fill="#007C21" d="M285 0C292 14 315 24 335 28C346 31 354 36 360 44V0Z"/>
+</svg>
