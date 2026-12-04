@@ -111,8 +111,6 @@ bcrs/
 └── captain/               Punong Barangay pages
 ```
 
-The design decisions and the demo script are in [DESIGN.md](DESIGN.md).
-
 ## Database
 
 Six tables: `users`, `residents`, `certificate_types`, `certificate_requests`, `request_reviews` and `releases`.
