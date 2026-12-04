@@ -152,12 +152,10 @@
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
 
-/* Always keep room for the scroll bar. Without this, a short page (no scroll bar) is wider
-   than a long page (scroll bar), and the centred header and content jump sideways. */
-html { scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
-@supports not (scrollbar-gutter: stable) {
-    html { overflow-y: scroll; }    /* older browsers: always show the scroll bar */
-}
+/* Always show the scroll bar. Without it, a short page (no scroll bar) is wider than a long page
+   (scroll bar), and the centred header and content jump sideways. A visible empty track is better
+   than the blank strip that "scrollbar-gutter: stable" leaves. */
+html { overflow-y: scroll; -webkit-text-size-adjust: 100%; }
 
 body {
     display: flex;
@@ -1145,4 +1143,24 @@ input:disabled, select:disabled, textarea:disabled {
     /* pushed towards the bottom of the paper, with room to sign above the line */
     .cert-signature { margin-top: auto; margin-bottom: 6mm; padding-top: 48px; }
 }
+/* "Are you sure?" box (assets/js/confirm.js) */
+.confirm-dialog {
+    width: min(420px, calc(100vw - 32px));
+    padding: 24px;
+    color: var(--ink-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-hero);
+}
+.confirm-dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+.confirm-dialog h2 { margin: 0 0 8px; font-size: 1.125rem; }
+.confirm-dialog p { margin: 0 0 20px; color: var(--ink-secondary); }
+.confirm-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+@media (prefers-reduced-motion: no-preference) {
+    .confirm-dialog[open] { animation: confirm-in 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+    @keyframes confirm-in { from { opacity: 0; transform: scale(0.97); } }
+}
+@media print { .confirm-dialog { display: none; } }
+
 [hidden] { display: none !important; }

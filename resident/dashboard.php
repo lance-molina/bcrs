@@ -74,7 +74,9 @@ require __DIR__ . '/../includes/header.php';
                         </td>
                         <td>
                             <?php if ($row['status'] === 'Pending'): ?>
-                                <form method="post" action="<?= e(BASE_URL) ?>/resident/request_cancel.php">
+                                <form method="post" action="<?= e(BASE_URL) ?>/resident/request_cancel.php"
+                                      data-confirm="Request <?= e($row['request_no']) ?> will be cancelled. This cannot be undone. To get the certificate you would need to send a new request."
+                                      data-confirm-title="Cancel this request?" data-confirm-yes="Cancel request" data-confirm-tone="danger">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="request_id" value="<?= e($row['request_id']) ?>">
                                     <button type="submit" class="btn btn-small btn-ghost-danger"><?= icon('ban') ?> Cancel</button>

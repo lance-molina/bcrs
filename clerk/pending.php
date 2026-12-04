@@ -75,7 +75,9 @@ require __DIR__ . '/../includes/header.php';
                         <td><?= e($row['purpose']) ?></td>
                         <td>
                             <div class="row-actions">
-                                <form method="post" action="<?= e(BASE_URL) ?>/clerk/review.php">
+                                <form method="post" action="<?= e(BASE_URL) ?>/clerk/review.php"
+                                      data-confirm="Request <?= e($row['request_no']) ?> will go to the Punong Barangay for approval."
+                                      data-confirm-title="Forward to the captain?" data-confirm-yes="Forward">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="request_id" value="<?= e($row['request_id']) ?>">
                                     <input type="hidden" name="action" value="forward">

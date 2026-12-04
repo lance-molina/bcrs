@@ -87,7 +87,9 @@ require __DIR__ . '/../includes/header.php';
                         </td>
                         <td>
                             <div class="row-actions">
-                                <form method="post" action="<?= e(BASE_URL) ?>/captain/decide.php">
+                                <form method="post" action="<?= e(BASE_URL) ?>/captain/decide.php"
+                                      data-confirm="Request <?= e($row['request_no']) ?> will be approved. The clerk can then print and release the certificate."
+                                      data-confirm-title="Approve this request?" data-confirm-yes="Approve">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="request_id" value="<?= e($row['request_id']) ?>">
                                     <input type="hidden" name="action" value="approve">

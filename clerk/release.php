@@ -123,7 +123,9 @@ require __DIR__ . '/../includes/header.php';
     <h2>Release and Payment</h2>
     <p class="hint">All fields are required.</p>
 
-    <form method="post" action="<?= e(BASE_URL) ?>/clerk/release.php?id=<?= e($request_id) ?>">
+    <form method="post" action="<?= e(BASE_URL) ?>/clerk/release.php?id=<?= e($request_id) ?>"
+          data-confirm="Record the release of <?= e($request['request_no']) ?>? Check the OR number, amount and claimant first. A release cannot be changed afterwards."
+          data-confirm-title="Release this certificate?" data-confirm-yes="Release certificate">
         <?= csrf_field() ?>
         <input type="hidden" name="request_id" value="<?= e($request_id) ?>">
 

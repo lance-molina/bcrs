@@ -8,6 +8,7 @@
 <script src="<?= e(BASE_URL) ?>/assets/js/password-toggle.js"></script>
 <?php else: ?>
 </main>
+<script src="<?= e(BASE_URL) ?>/assets/js/confirm.js"></script>
 <?php endif; ?>
 
 <footer class="site-footer no-print">
