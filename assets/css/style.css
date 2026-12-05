@@ -740,30 +740,41 @@ input:disabled, select:disabled, textarea:disabled {
 .reject-form input[type="text"] { height: 32px; min-width: 0; padding: 0 10px; font-size: 0.8125rem; border-radius: var(--r-sm); }
 .reject-disclosure .field-error { margin-top: 6px; }
 
-/* ---------- Status badges (icon + word, so colour is never the only sign) ---------- */
+/* ---------- Request status ----------
+   The word always says the status. In the four steps of a request (Pending, For Approval, Approved,
+   Released) a small 4-segment mark shows how far it has come. A Rejected request is stamped.
+   A Cancelled one is just quiet grey text. */
 .badge {
-    --badge-ink: var(--ink-secondary);
-    --badge-bg: var(--bg-subtle);
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 2px 10px;
-    font-size: 0.75rem;
+    gap: 8px;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.5;
     white-space: nowrap;
-    color: var(--badge-ink);
-    background: var(--badge-bg);
-    border: 1px solid color-mix(in srgb, var(--badge-ink) 22%, transparent);
-    border-radius: var(--r-pill);
+    color: var(--ink-primary);
 }
+.steps { display: inline-flex; gap: 2px; }
+.steps i { width: 8px; height: 4px; border-radius: 1px; background: color-mix(in srgb, var(--ink-primary) 20%, transparent); }
+.badge-pending      { --step: var(--warning-text); }
+.badge-for-approval { --step: var(--brand-navy); }
+.badge-approved     { --step: var(--brand-green); }
+.badge-released     { --step: var(--brand-green-text); }
+.steps[data-step="1"] i:nth-child(-n+1),
+.steps[data-step="2"] i:nth-child(-n+2),
+.steps[data-step="3"] i:nth-child(-n+3),
+.steps[data-step="4"] i { background: var(--step); }
 
-.badge-pending      { --badge-ink: var(--warning-text);     --badge-bg: var(--warning-soft); }
-.badge-for-approval { --badge-ink: var(--brand-navy);       --badge-bg: var(--brand-navy-soft); }
-.badge-approved     { --badge-ink: var(--brand-green-text); --badge-bg: var(--brand-green-soft); }
-.badge-rejected     { --badge-ink: var(--danger-text);      --badge-bg: var(--danger-soft); }
-.badge-released     { --badge-ink: var(--teal-text);        --badge-bg: var(--teal-soft); }
-.badge-cancelled    { --badge-ink: var(--ink-secondary);    --badge-bg: var(--bg-subtle); }
+/* Rejected: a rubber-stamp outline, the only status that asks for attention */
+.badge-rejected {
+    padding: 0 8px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.01em;
+    color: var(--danger-text);
+    border: 1.5px solid currentColor;
+    border-radius: 3px;
+}
+.badge-cancelled { font-weight: 500; color: var(--ink-muted); }
 
 /* Reason of a rejection, under its badge: a very light red note with a thin outline */
 .remarks {
@@ -823,8 +834,8 @@ input:disabled, select:disabled, textarea:disabled {
     box-shadow: var(--shadow-hero);
 }
 
-.auth-seal { display: block; width: 56px; height: 56px; margin: 0 auto 16px; }
-.auth-card h1 { font-size: 1.65rem; text-align: center; }
+.auth-seal { display: block; width: 84px; height: 84px; margin: 0 auto 18px; }
+.auth-card h1 { font-size: 2.1rem; text-align: center; }
 .auth-sub { margin: 6px 0 24px; text-align: center; color: var(--ink-muted); }
 
 .auth-card input[type="text"],
@@ -839,8 +850,8 @@ input:disabled, select:disabled, textarea:disabled {
 /* Demo accounts: a small tray under the card. Choosing one only fills in the form. */
 .demo-tray {
     padding: 4px;
-    background: rgba(255, 255, 255, 0.82);   /* readable over the wave art */
-    border: 1px dashed var(--border-strong);
+    background: var(--bg-surface);   /* solid, so the text never sits on the wave art */
+    border: 1px solid var(--border-strong);
     border-radius: var(--r-lg);
 }
 
@@ -869,7 +880,7 @@ input:disabled, select:disabled, textarea:disabled {
 }
 .demo-tray[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
 
-.demo-tray > p { margin: 0 12px 10px; font-size: 0.8125rem; color: var(--ink-muted); }
+.demo-tray > p { margin: 0 12px 10px; font-size: 0.875rem; color: var(--ink-secondary); }
 .demo-tray ul { display: grid; gap: 8px; margin: 0; padding: 0 8px 8px; list-style: none; }
 
 /* Each account is a button that fills in the log in form */

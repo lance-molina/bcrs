@@ -94,7 +94,7 @@ require __DIR__ . '/includes/header.php';
 <?php if (SHOW_DEMO_LOGINS): ?>
     <!-- Sample accounts for the local demo. Choosing one only fills in the form above;
          the person still presses Log In, and the normal password check runs. -->
-    <details class="demo-tray" open>
+    <details class="demo-tray">
         <summary><?= icon('key') ?> Demo accounts</summary>
         <p>For local demonstration only. Choose an account to fill in the form, then press Log In.</p>
         <ul>

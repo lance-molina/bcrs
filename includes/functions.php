@@ -19,22 +19,22 @@ function icon(string $name): string
     return '<i class="fa-solid fa-' . e($name) . '" aria-hidden="true"></i>';
 }
 
-// Coloured status label with an icon and the status word, for example "For Approval".
-// The CSS class is badge badge-for-approval.
+// Status label: the status word, and for the four steps of a request (Pending, For Approval, Approved,
+// Released) a small progress mark of 4 segments, so the label also shows how far the request has come.
+// Rejected and Cancelled have no steps. The CSS class is badge badge-for-approval.
 function status_badge(string $status): string
 {
-    $icons = [
-        'Pending'      => 'hourglass-half',
-        'For Approval' => 'stamp',
-        'Approved'     => 'circle-check',
-        'Released'     => 'file-circle-check',
-        'Rejected'     => 'circle-xmark',
-        'Cancelled'    => 'ban',
-    ];
+    $steps = ['Pending' => 1, 'For Approval' => 2, 'Approved' => 3, 'Released' => 4];
     $class = 'badge-' . strtolower(str_replace(' ', '-', $status));
 
-    return '<span class="badge ' . e($class) . '">'
-        . icon($icons[$status] ?? 'circle') . ' ' . e($status) . '</span>';
+    $mark = '';
+    if (isset($steps[$status])) {
+        // aria-hidden: the word already says the status. The marks are filled left to right.
+        $mark = '<span class="steps" data-step="' . $steps[$status] . '" aria-hidden="true">'
+            . '<i></i><i></i><i></i><i></i></span>';
+    }
+
+    return '<span class="badge ' . e($class) . '">' . $mark . e($status) . '</span>';
 }
 
 // Format a number as pesos, for example: ₱1,250.00
