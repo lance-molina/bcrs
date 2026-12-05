@@ -73,6 +73,16 @@ if (str_ends_with($nav_current, '/clerk/certificate.php')
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($page_title ?? 'Home') ?> - Barangay Certificates</title>
     <link rel="icon" href="<?= e(BASE_URL) ?>/assets/images/Bucandala_IV_Logo.png">
+    <!-- Preload what the first paint needs, so fonts, icons and the background are ready with the page (no flash of plain text) -->
+    <link rel="preload" href="<?= e(BASE_URL) ?>/assets/fonts/inclusive-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="<?= e(BASE_URL) ?>/assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="<?= e(BASE_URL) ?>/assets/vendor/fontawesome/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+<?php if ($auth_layout !== null): ?>
+    <link rel="preload" href="<?= e(BASE_URL) ?>/assets/images/waves.svg" as="image" type="image/svg+xml">
+    <link rel="preload" href="<?= e(BASE_URL) ?>/assets/images/Bucandala_IV_Logo.png" as="image" type="image/png">
+<?php else: ?>
+    <link rel="preload" href="<?= e(BASE_URL) ?>/assets/images/waves-corner.svg" as="image" type="image/svg+xml">
+<?php endif; ?>
     <!-- Font Awesome icons, saved inside the project so they work without internet -->
     <link rel="stylesheet" href="<?= e(BASE_URL) ?>/assets/vendor/fontawesome/css/fontawesome.min.css">
     <link rel="stylesheet" href="<?= e(BASE_URL) ?>/assets/vendor/fontawesome/css/solid.min.css">
