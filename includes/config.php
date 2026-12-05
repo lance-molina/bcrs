@@ -5,6 +5,9 @@
 // All dates and times use Philippine time
 date_default_timezone_set('Asia/Manila');
 
+// Other sites may not show these pages inside a frame (stops clickjacking)
+header('X-Frame-Options: DENY');
+
 // Project folder inside htdocs. No trailing slash.
 define('BASE_URL', '/bcrs');
 

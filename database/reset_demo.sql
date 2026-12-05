@@ -5,6 +5,10 @@
 -- First time: import schema.sql, then import this file.
 -- Before a demo: import only this file.
 --
+-- If you turned on the optional triggers at the end of schema.sql, drop them first
+-- (DROP TRIGGER trg_reviews_no_update; DROP TRIGGER trg_reviews_no_delete;),
+-- because this file deletes from request_reviews.
+--
 -- WARNING: it deletes EVERY account, request, review and release in bcrs.
 -- The tables themselves are not changed.
 -- All dates are counted back from the moment you run it, so the

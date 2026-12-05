@@ -109,7 +109,7 @@ INSERT INTO certificate_types (type_name, fee) VALUES
 -- To make your own hash:  php -r "echo password_hash('YourPassword', PASSWORD_DEFAULT);"
 INSERT INTO users (full_name, email, password_hash, role) VALUES
   ('Barangay Clerk',  'clerk@bucandala4.test',    '$2y$10$NxfP2bQ6kquEAEhWFWG0gexUbQHeVMtq5ggBxBPXgEBVMp6mTO0Ba', 'clerk'),
-  ('Punong Barangay', 'captain@bucandala4.test',  '$2y$10$29g/KPysM1L72FleGuSeLONuQnQDRFrtghpWw5RJ2HoaIGjyEZnEm', 'captain'),
+  ('Sample Captain', 'captain@bucandala4.test',  '$2y$10$29g/KPysM1L72FleGuSeLONuQnQDRFrtghpWw5RJ2HoaIGjyEZnEm', 'captain'),
   ('Juan Dela Cruz',  'resident@bucandala4.test', '$2y$10$iNjoO.2B.5odCWc6hXCtseJVluihp1qzd9jbjSeFk2aqslJl5hKfC', 'resident');
 
 INSERT INTO residents (user_id, birthdate, civil_status, address, contact_no)
@@ -118,6 +118,9 @@ FROM users WHERE email = 'resident@bucandala4.test';
 
 -- ============================================================
 -- OPTIONAL HARDENING: make saved decisions truly uneditable.
+-- NOTE: if you turn these triggers on, drop them again before running reset_demo.sql,
+-- because that file deletes from request_reviews:
+--   DROP TRIGGER trg_reviews_no_update;  DROP TRIGGER trg_reviews_no_delete;
 -- In phpMyAdmin's SQL tab, set the Delimiter box to $$ before running.
 -- ============================================================
 -- DELIMITER $$

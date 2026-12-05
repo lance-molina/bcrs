@@ -203,7 +203,7 @@ function create_request(PDO $pdo, int $resident_id, int $type_id, string $purpos
         if (has_active_request($pdo, $resident_id, $type_id, $purpose)) {
             throw new RuntimeException(
                 'You already have an open request for this certificate with the same purpose. '
-                . 'If you need another copy for something else, enter that purpose.'
+                . 'If you need another copy for a different use, choose a different purpose.'
             );
         }
 

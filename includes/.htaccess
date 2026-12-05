@@ -1,0 +1,2 @@
+# Apache: the include files are only loaded by PHP, never opened in the browser
+Require all denied
