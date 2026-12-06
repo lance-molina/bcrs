@@ -39,11 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        $stmt = $pdo->prepare(
-            'SELECT user_id, full_name, password_hash, role FROM users WHERE email = ?'
-        );
-        $stmt->execute([$email]);
-        $user = $stmt->fetch();
+        // The same lookup that registration uses to find a taken email
+        $user = find_user_by_email($pdo, $email);
 
         if ($user && password_verify($password, $user['password_hash'])) {
             login_user($user);

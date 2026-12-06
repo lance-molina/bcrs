@@ -81,10 +81,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['email'] = 'Enter a valid email address.';
     }
 
-    if ($password === '') {
-        $errors['password'] = 'Password is required.';
-    } elseif (mb_strlen($password) < 8) {
-        $errors['password'] = 'Password must be at least 8 characters.';
+    // At least 8 characters, an uppercase and a lowercase letter (password_problem() in functions.php)
+    $problem = password_problem($password);
+    if ($problem !== '') {
+        $errors['password'] = $problem;
     }
 
     if ($password_confirm === '') {
@@ -169,23 +169,34 @@ require __DIR__ . '/includes/header.php';
         </div>
 
         <!-- Passwords are never filled in again, for safety -->
-        <div class="form-row">
         <div class="form-group">
             <label for="password">Password</label>
             <div class="password-field">
-                <input type="password" id="password" name="password" autocomplete="new-password">
+                <input type="password" id="password" name="password" autocomplete="new-password"
+                       aria-describedby="pw_hint pw_rules">
             </div>
-            <span class="hint">At least 8 characters.</span>
+            <!-- Without JavaScript only this line shows. password-checklist.js replaces it with the live checklist. -->
+            <span class="hint" id="pw_hint">At least 8 characters, with an uppercase and a lowercase letter.</span>
+            <div class="pw-live" id="pw_live" hidden>
+                <div class="pw-meter" id="pw_meter" data-level="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <p class="pw-strength" id="pw_strength" aria-live="polite">Strength: type a password</p>
+                <ul class="pw-rules" id="pw_rules">
+                    <li data-rule="length"><span class="pw-icon" aria-hidden="true"></span>8 or more characters</li>
+                    <li data-rule="upper"><span class="pw-icon" aria-hidden="true"></span>An uppercase letter (A to Z)</li>
+                    <li data-rule="lower"><span class="pw-icon" aria-hidden="true"></span>A lowercase letter (a to z)</li>
+                </ul>
+            </div>
             <?= field_error($errors, 'password') ?>
         </div>
 
         <div class="form-group">
             <label for="password_confirm">Confirm password</label>
             <div class="password-field">
-                <input type="password" id="password_confirm" name="password_confirm" autocomplete="new-password">
+                <input type="password" id="password_confirm" name="password_confirm" autocomplete="new-password"
+                       aria-describedby="pw_match">
             </div>
+            <p class="pw-match" id="pw_match" aria-live="polite" hidden></p>
             <?= field_error($errors, 'password_confirm') ?>
-        </div>
         </div>
 
         <button type="submit" class="btn btn-block"><?= icon('user-plus') ?> Register</button>

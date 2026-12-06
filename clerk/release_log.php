@@ -57,6 +57,7 @@ require __DIR__ . '/../includes/header.php';
         <h1>Release Log</h1>
         <p class="page-sub">Every certificate that was released. Filter by date or certificate type, then print the list.</p>
     </div>
+    <a class="btn btn-secondary no-print" href="<?= e(BASE_URL) ?>/clerk/activity.php"><?= icon('clock-rotate-left') ?> Activity</a>
 </div>
 
 <!-- A search only reads data, so it uses GET and needs no CSRF token -->

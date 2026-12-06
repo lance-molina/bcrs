@@ -7,17 +7,10 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/csrf.php';
 require_role('clerk');
 
-// No user input in this query, so query() is enough
-$requests = $pdo->query(
-    "SELECT cr.request_id, cr.request_no, cr.requested_at, cr.purpose,
-            u.full_name, r.address, r.contact_no, ct.type_name
-     FROM certificate_requests cr
-     JOIN residents r ON r.resident_id = cr.resident_id
-     JOIN users u ON u.user_id = r.user_id
-     JOIN certificate_types ct ON ct.type_id = cr.type_id
-     WHERE cr.status = 'Pending'
-     ORDER BY cr.requested_at ASC, cr.request_id ASC"
-)->fetchAll();
+// The search text (GET). Empty shows every Pending request.
+$search = mb_substr(get_string('q'), 0, 100);
+
+$requests = search_requests($pdo, 'Pending', $search);
 
 // What was typed in a rejection that failed validation (see review.php). Used once.
 $old = $_SESSION['old'] ?? [];
@@ -34,8 +27,28 @@ require __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
+<?php if ($search !== '' || !empty($requests)): ?>
+    <!-- A search only reads data, so it uses GET and needs no CSRF token -->
+    <form method="get" action="<?= e(BASE_URL) ?>/clerk/pending.php" class="card filter-form search-form no-print">
+        <div class="form-group">
+            <label for="q">Search pending requests</label>
+            <input type="search" id="q" name="q" maxlength="100" value="<?= e($search) ?>"
+                   placeholder="Request number, resident name or purpose">
+        </div>
+        <button type="submit" class="btn"><?= icon('magnifying-glass') ?> Search</button>
+        <?php if ($search !== ''): ?>
+            <a class="btn btn-secondary" href="<?= e(BASE_URL) ?>/clerk/pending.php">Clear</a>
+        <?php endif; ?>
+    </form>
+    <?php if ($search !== ''): ?>
+        <p class="search-meta"><?= count($requests) ?> pending
+            request<?= count($requests) === 1 ? '' : 's' ?> match &ldquo;<?= e($search) ?>&rdquo;.</p>
+    <?php endif; ?>
+<?php endif; ?>
+
 <?php if (empty($requests)): ?>
-    <p class="empty"><?= icon('inbox') ?> No pending requests.</p>
+    <p class="empty"><?= icon('inbox') ?>
+        <?= $search !== '' ? 'No pending requests match your search.' : 'No pending requests.' ?></p>
 <?php else: ?>
 
     <div class="table-wrap" tabindex="0" role="region" aria-label="Pending requests">
@@ -58,7 +71,7 @@ require __DIR__ . '/../includes/header.php';
                     $is_old    = ($old['request_id'] ?? 0) === (int) $row['request_id'];
                     $time      = strtotime($row['requested_at']);
                     // The first row is the oldest request. It is only marked when there is more than one.
-                    $is_oldest = ($position === 0 && count($requests) > 1);
+                    $is_oldest = ($position === 0 && count($requests) > 1 && $search === '');
                     ?>
                     <tr<?= $is_oldest ? ' class="oldest-row"' : '' ?>>
                         <td class="nowrap">

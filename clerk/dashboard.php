@@ -6,14 +6,15 @@ require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_role('clerk');
 
-// Requests waiting for the clerk, and requests waiting to be released
-$stmt = $pdo->prepare('SELECT COUNT(*) FROM certificate_requests WHERE status = ?');
-
-$stmt->execute(['Pending']);
-$pending_count = (int) $stmt->fetchColumn();
-
-$stmt->execute(['Approved']);
-$approved_count = (int) $stmt->fetchColumn();
+// Requests waiting for the clerk, and requests waiting to be released: both counted in ONE
+// query, with CASE choosing which rows each SUM counts. (No user input, so query() is enough.)
+$counts = $pdo->query(
+    "SELECT COALESCE(SUM(CASE WHEN status = 'Pending'  THEN 1 ELSE 0 END), 0) AS pending_count,
+            COALESCE(SUM(CASE WHEN status = 'Approved' THEN 1 ELSE 0 END), 0) AS approved_count
+     FROM certificate_requests"
+)->fetch();
+$pending_count  = (int) $counts['pending_count'];
+$approved_count = (int) $counts['approved_count'];
 
 // This month's releases and fees come from the same function as the Monthly Report,
 // so the two pages always show the same numbers

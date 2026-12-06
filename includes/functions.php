@@ -108,6 +108,38 @@ function home_path(string $role): string
 
 // ---------- Accounts ----------
 
+// The account with this email, or null. Used by log in AND by registration, so both
+// look people up in the same way. Fields: user_id, full_name, password_hash, role.
+function find_user_by_email(PDO $pdo, string $email): ?array
+{
+    $stmt = $pdo->prepare('SELECT user_id, full_name, password_hash, role FROM users WHERE email = ?');
+    $stmt->execute([$email]);
+    $user = $stmt->fetch();
+    return $user === false ? null : $user;
+}
+
+// true if an account already uses this email (registration checks this before saving)
+function email_exists(PDO $pdo, string $email): bool
+{
+    return find_user_by_email($pdo, $email) !== null;
+}
+
+// The password rule (R1): at least 8 characters, with an uppercase and a lowercase letter.
+// Returns '' when the password is fine, or the message to show. register.php uses it, and
+// assets/js/password-checklist.js shows the same three rules live while the person types.
+function password_problem(string $password): string
+{
+    if ($password === '') {
+        return 'Password is required.';
+    }
+    if (mb_strlen($password) < 8
+        || !preg_match('/\p{Lu}/u', $password)
+        || !preg_match('/\p{Ll}/u', $password)) {
+        return 'Password must have at least 8 characters, an uppercase letter and a lowercase letter.';
+    }
+    return '';
+}
+
 // Create a resident account: one users row and one residents row, in ONE transaction.
 // $d has: full_name, birthdate, civil_status, address, contact_no, email, password.
 // The page must validate these values first.
@@ -118,10 +150,7 @@ function register_resident(PDO $pdo, array $d): void
 
     try {
         // 1. Check first if the email is already used
-        $stmt = $pdo->prepare('SELECT COUNT(*) FROM users WHERE email = ?');
-        $stmt->execute([$d['email']]);
-
-        if ($stmt->fetchColumn() > 0) {
+        if (email_exists($pdo, $d['email'])) {
             throw new RuntimeException($duplicate);
         }
 
@@ -407,6 +436,92 @@ function release_request(PDO $pdo, int $request_id, int $clerk_id, string $or_no
                 throw $e;
             }
         });
+}
+
+// ---------- Search and activity ----------
+
+// The clerk's lists: requests with this status, optionally filtered by a search text.
+// $status is 'Pending' or 'Approved'. The text is looked for (LIKE) in the request number,
+// the resident's name and the purpose. An empty text shows every request of that status.
+// Fields: request_id, request_no, requested_at, purpose, full_name, address, contact_no,
+// type_name, approved_at (date of the captain's approval, or null).
+function search_requests(PDO $pdo, string $status, string $text = ''): array
+{
+    // Pending: oldest request first. Approved: oldest approval first, so only the Approved
+    // list also looks up the approval date (NULL AS approved_at for the others).
+    if ($status === 'Approved') {
+        $approved = "(SELECT rv.decided_at
+                      FROM request_reviews rv
+                      WHERE rv.request_id = cr.request_id AND rv.stage = 'captain' AND rv.decision = 'approve'
+                      ORDER BY rv.decided_at DESC, rv.review_id DESC
+                      LIMIT 1) AS approved_at";
+        $order = 'approved_at ASC, cr.request_id ASC';
+    } else {
+        $approved = 'NULL AS approved_at';
+        $order = 'cr.requested_at ASC, cr.request_id ASC';
+    }
+
+    $sql = "SELECT cr.request_id, cr.request_no, cr.requested_at, cr.purpose,
+                   u.full_name, r.address, r.contact_no, ct.type_name,
+                   $approved
+            FROM certificate_requests cr
+            JOIN residents r ON r.resident_id = cr.resident_id
+            JOIN users u ON u.user_id = r.user_id
+            JOIN certificate_types ct ON ct.type_id = cr.type_id
+            WHERE cr.status = ?";
+    $params = [$status];
+
+    $text = trim($text);
+    if ($text !== '') {
+        // % and _ typed by the person are plain characters, not wildcards
+        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $text) . '%';
+        $sql .= ' AND (cr.request_no LIKE ? OR u.full_name LIKE ? OR cr.purpose LIKE ?)';
+        array_push($params, $like, $like, $like);
+    }
+
+    // $order is one of the two fixed texts above, never input
+    $stmt = $pdo->prepare($sql . ' ORDER BY ' . $order);
+    $stmt->execute($params);
+
+    return $stmt->fetchAll();
+}
+
+// Who did what, and when: the latest actions on requests, newest first.
+// It joins what the database already records: the submit time of each request, every
+// decision in request_reviews and every release in releases.
+// Fields: happened_at, who, role, action, request_no, details (and step, only used to put
+// actions of the same second in workflow order: submit, forward, decide, release).
+function activity_log(PDO $pdo, int $limit = 200): array
+{
+    $sql = "SELECT * FROM (
+                SELECT cr.requested_at AS happened_at, u.full_name AS who, u.role AS role,
+                       'Submitted' AS action, cr.request_no AS request_no,
+                       CONCAT(ct.type_name, ': ', cr.purpose) AS details, 1 AS step
+                FROM certificate_requests cr
+                JOIN residents r ON r.resident_id = cr.resident_id
+                JOIN users u ON u.user_id = r.user_id
+                JOIN certificate_types ct ON ct.type_id = cr.type_id
+              UNION ALL
+                SELECT rv.decided_at, u.full_name, u.role,
+                       CASE rv.decision WHEN 'forward' THEN 'Forwarded'
+                                        WHEN 'approve' THEN 'Approved'
+                                        ELSE 'Rejected' END,
+                       cr.request_no, COALESCE(rv.remarks, ''),
+                       CASE rv.decision WHEN 'forward' THEN 2 ELSE 3 END
+                FROM request_reviews rv
+                JOIN certificate_requests cr ON cr.request_id = rv.request_id
+                JOIN users u ON u.user_id = rv.reviewer_id
+              UNION ALL
+                SELECT rl.released_at, u.full_name, u.role, 'Released', cr.request_no,
+                       CONCAT('Receipt ', rl.or_number, ', claimed by ', rl.claimed_by), 4
+                FROM releases rl
+                JOIN certificate_requests cr ON cr.request_id = rl.request_id
+                JOIN users u ON u.user_id = rl.released_by
+            ) AS log
+            ORDER BY happened_at DESC, step DESC, request_no DESC
+            LIMIT " . max(1, $limit);   // an int, so safe to write into the SQL
+
+    return $pdo->query($sql)->fetchAll();
 }
 
 // ---------- Reports ----------

@@ -47,6 +47,7 @@ $type_id = '';
 $purpose = '';          // the final text that is saved
 $purpose_choice = '';   // what is selected in the drop-down
 $purpose_other  = '';   // what was typed after choosing "Others"
+$confirmed = false;     // the "I confirm" checkbox
 $errors  = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -57,6 +58,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Line breaks, tabs and repeated spaces each become one space, so the same purpose
     // cannot slip past R8 just by being typed differently
     $purpose_other = trim(preg_replace('/\s+/', ' ', post_string('purpose_other')));
+
+    // A checkbox is only sent when it is ticked
+    $confirmed = post_string('confirm_details') === 'yes';
 
     // ----- Server-side validation (R5, R6) -----
     if (!isset($types[$type_id])) {
@@ -79,6 +83,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } else {
         $purpose = $purpose_choice;
+    }
+
+    if (!$confirmed) {
+        $errors['confirm'] = 'Tick the box to confirm that your details are true.';
     }
 
     // ----- Save (R7, R8) -----
@@ -157,6 +165,16 @@ require __DIR__ . '/../includes/header.php';
             <label for="purpose_other">Describe your purpose</label>
             <textarea id="purpose_other" name="purpose_other" maxlength="200"><?= e($purpose_other) ?></textarea>
             <span class="hint"><span id="char_count"><?= mb_strlen($purpose_other) ?></span> / 200 characters</span>
+        </div>
+
+        <div class="form-group">
+            <div class="check-row">
+                <input type="checkbox" id="confirm_details" name="confirm_details" value="yes"
+                       <?= $confirmed ? 'checked' : '' ?>>
+                <label for="confirm_details">I confirm that the details I gave are true. I understand
+                    that a false request may be rejected.</label>
+            </div>
+            <?= field_error($errors, 'confirm') ?>
         </div>
 
         <div class="actions">

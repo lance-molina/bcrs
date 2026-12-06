@@ -65,6 +65,10 @@ if (str_ends_with($nav_current, '/clerk/certificate.php')
     || str_ends_with($nav_current, '/clerk/release.php')) {
     $nav_current = BASE_URL . '/clerk/approved.php';
 }
+// Activity is opened from the Release Log page (a sixth menu link would not fit the one-row header)
+if (str_ends_with($nav_current, '/clerk/activity.php')) {
+    $nav_current = BASE_URL . '/clerk/release_log.php';
+}
 ?>
 <!doctype html>
 <html lang="en">

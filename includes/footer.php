@@ -6,6 +6,9 @@
 </div>
 </main>
 <script src="<?= e(BASE_URL) ?>/assets/js/password-toggle.js"></script>
+<?php if ($auth_layout === 'register'): ?>
+<script src="<?= e(BASE_URL) ?>/assets/js/password-checklist.js"></script>
+<?php endif; ?>
 <?php else: ?>
 </main>
 <script src="<?= e(BASE_URL) ?>/assets/js/confirm.js"></script>
