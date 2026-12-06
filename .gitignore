@@ -5,7 +5,7 @@ test_db.php
 
 # Private progress note
 PROGRESS.md
-DESIGN
+DESIGN.md
 
 # Real settings and passwords, if you ever keep them in a separate file
 .env
