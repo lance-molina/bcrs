@@ -50,7 +50,7 @@ require __DIR__ . '/../includes/header.php';
                     <td><?= e($u['email']) ?></td>
                     <td class="nowrap mono"><?= e(date('M j, Y', strtotime($u['created_at']))) ?></td>
                     <td class="text-right mono"><?= e($u['request_count']) ?></td>
-                    <td><?= $u['is_suspended'] ? '<span class="badge badge-rejected">Suspended</span>' : '<span class="badge badge-released">Active</span>' ?></td>
+                    <td><?= $u['is_suspended'] ? '<span class="badge badge-suspended">Suspended</span>' : '<span class="badge badge-active">Active</span>' ?></td>
                     <td><a class="btn btn-small btn-secondary" href="<?= e(BASE_URL) ?>/clerk/user_view.php?id=<?= e($u['user_id']) ?>"><?= icon('eye') ?> View</a></td>
                 </tr>
             <?php endforeach; ?>

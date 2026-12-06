@@ -31,7 +31,7 @@ require __DIR__ . '/../includes/header.php';
         <h1><?= e($me['full_name']) ?></h1>
         <p class="page-sub"><?= e($me['email']) ?></p>
     </div>
-    <?= $me['is_suspended'] ? '<span class="badge badge-rejected">Suspended</span>' : '<span class="badge badge-released">Active</span>' ?>
+    <?= $me['is_suspended'] ? '<span class="badge badge-suspended">Suspended</span>' : '<span class="badge badge-active">Active</span>' ?>
 </div>
 
 <div class="card">
