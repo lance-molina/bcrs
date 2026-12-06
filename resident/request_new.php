@@ -5,6 +5,7 @@
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/csrf.php';
+require_once __DIR__ . '/../includes/purposes.php';
 require_role('resident');
 
 // The resident record of the logged-in user
@@ -16,30 +17,6 @@ $resident_id = (int) $stmt->fetchColumn();
 $types = [];
 foreach ($pdo->query('SELECT type_id, type_name, fee FROM certificate_types ORDER BY type_id') as $row) {
     $types[$row['type_id']] = $row;
-}
-
-// The purposes offered for each certificate type (by type name). "Others" is added to every list
-// and is the only choice where the resident types the purpose.
-$purpose_presets = [
-    'Barangay Clearance' => [
-        'Employment', 'Business permit', 'Police clearance', 'Loan application',
-        'Travel or abroad', 'ID application',
-    ],
-    'Certificate of Residency' => [
-        'School enrollment', 'Voter registration', 'Bank account opening',
-        'Employment', 'Passport or visa application', 'Proof of address',
-    ],
-    'Certificate of Indigency' => [
-        'Scholarship application', 'PhilHealth requirement', 'Medical assistance',
-        'Legal assistance', 'Burial assistance', 'Financial assistance',
-    ],
-];
-const PURPOSE_OTHER = 'Others';
-
-// The list for one type name; a type that is not listed above only gets "Others"
-function purposes_for(array $presets, string $type_name): array
-{
-    return array_merge($presets[$type_name] ?? [], [PURPOSE_OTHER]);
 }
 
 // Values shown in the form (filled again if there is an error)
@@ -54,10 +31,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
 
     $type_id = post_string('type_id');
-    $purpose_choice = post_string('purpose_choice');
+    $purpose_choice = post_text('purpose_choice');
     // Line breaks, tabs and repeated spaces each become one space, so the same purpose
     // cannot slip past R8 just by being typed differently
-    $purpose_other = trim(preg_replace('/\s+/', ' ', post_string('purpose_other')));
+    $purpose_other = trim(preg_replace('/\s+/', ' ', post_text('purpose_other')));
 
     // A checkbox is only sent when it is ticked
     $confirmed = post_string('confirm_details') === 'yes';
@@ -89,10 +66,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['confirm'] = 'Tick the box to confirm that your details are true.';
     }
 
-    // ----- Save (R7, R8) -----
+    // ----- Save (R7, R8, R19) -----
+    $proof = null;
     if (empty($errors)) {
         try {
-            $request_no = create_request($pdo, $resident_id, (int) $type_id, $purpose);
+            // The file is checked and stored last, so a form with other errors stores nothing
+            $proof = save_proof($_FILES['proof'] ?? []);
+        } catch (RuntimeException $e) {
+            $errors['proof'] = $e->getMessage();
+        }
+    }
+
+    if (empty($errors)) {
+        try {
+            $request_no = create_request($pdo, $resident_id, (int) $type_id, $purpose, $proof);
 
             flash_set('success', 'Request ' . $request_no . ' for ' . $types[$type_id]['type_name']
                 . ' was submitted. Fee: ' . money($types[$type_id]['fee']) . '. Status: Pending.');
@@ -118,7 +105,7 @@ require __DIR__ . '/../includes/header.php';
 </div>
 
 <div class="card">
-    <form method="post" action="<?= e(BASE_URL) ?>/resident/request_new.php">
+    <form method="post" action="<?= e(BASE_URL) ?>/resident/request_new.php" enctype="multipart/form-data">
         <?= csrf_field() ?>
 
         <div class="form-group">
@@ -165,6 +152,15 @@ require __DIR__ . '/../includes/header.php';
             <label for="purpose_other">Describe your purpose</label>
             <textarea id="purpose_other" name="purpose_other" maxlength="200"><?= e($purpose_other) ?></textarea>
             <span class="hint"><span id="char_count"><?= mb_strlen($purpose_other) ?></span> / 200 characters</span>
+        </div>
+
+        <div class="form-group">
+            <label for="proof">Proof (optional)</label>
+            <span class="hint" id="proof_help">A photo or scan that supports your request, such as an ID or a bill.
+                JPG, PNG or PDF, up to 2 MB. Choose the file again if the form shows an error.</span>
+            <input type="file" id="proof" name="proof" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                   aria-describedby="proof_help">
+            <?= field_error($errors, 'proof') ?>
         </div>
 
         <div class="form-group">
@@ -228,5 +224,7 @@ otherBox.addEventListener('input', countCharacters);
 showFee();
 countCharacters();
 </script>
+
+<script src="<?= e(BASE_URL) ?>/assets/js/proof-field.js"></script>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

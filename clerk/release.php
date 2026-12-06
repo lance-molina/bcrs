@@ -50,9 +50,9 @@ $claimed_by  = '';
 $errors      = [];
 
 if ($is_post) {
-    $or_number   = trim(post_string('or_number'));
+    $or_number   = post_text('or_number');
     $amount_paid = trim(post_string('amount_paid'));
-    $claimed_by  = trim(post_string('claimed_by'));
+    $claimed_by  = post_text('claimed_by');
 
     // ----- Server-side validation -----
     if ($or_number === '') {

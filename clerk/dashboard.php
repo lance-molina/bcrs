@@ -22,7 +22,7 @@ $report         = monthly_report($pdo, (int) date('Y'), (int) date('n'));
 $released_count = array_sum(array_column($report, 'number_released'));
 $fees_total     = array_sum(array_column($report, 'total_fees'));
 
-// The four cards, in two groups. Each card: [icon, number, label, page it opens]
+// The six cards, in three groups. Each card: [icon, number, label, page it opens]
 $groups = [
     'Waiting for action' => ['', [
         ['hourglass-half', $pending_count,  'Pending requests',             '/clerk/pending.php'],
@@ -31,6 +31,10 @@ $groups = [
     'This month: ' . date('F Y') => ['stats-month', [
         ['file-circle-check', $released_count,    'Released this month',       '/clerk/release_log.php'],
         ['peso-sign',         money($fees_total), 'Fees collected this month', '/clerk/monthly_report.php'],
+    ]],
+    'Administration' => ['stats-admin', [
+        ['users',             '', 'Users: residents and staff', '/clerk/users.php'],
+        ['clock-rotate-left', '', 'Activity: who changed what', '/clerk/activity.php'],
     ]],
 ];
 
@@ -54,7 +58,9 @@ require __DIR__ . '/../includes/header.php';
                 <?php foreach ($cards as [$icon, $number, $label, $path]): ?>
                     <a class="card" href="<?= e(BASE_URL . $path) ?>">
                         <?= icon($icon) ?>
-                        <span class="stat-number"><?= e($number) ?></span>
+                        <?php if ($number !== ''): ?>
+                            <span class="stat-number"><?= e($number) ?></span>
+                        <?php endif; ?>
                         <span class="stat-label"><?= e($label) ?></span>
                         <!-- A small arrow shows that the whole box is a link -->
                         <span class="stat-arrow" aria-hidden="true"><?= icon('arrow-right') ?></span>

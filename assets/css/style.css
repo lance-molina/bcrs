@@ -1225,4 +1225,21 @@ input:disabled, select:disabled, textarea:disabled {
 }
 @media print { .confirm-dialog { display: none; } }
 
+/* Administration cards have no number: icon on top, the name below */
+.stats-admin .card { grid-template-areas: "icon arrow" "label label"; align-items: start; }
+.stats-admin .card > i { grid-area: icon; justify-self: start; }
+.stats-admin .stat-label { grid-area: label; min-height: 0; font-size: 0.9375rem; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--ink-primary); }
+
+/* Lesson-feature pages: detail lists, proof links, file input */
+.detail-list { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margin: 0 0 20px; }
+.detail-list dt { color: var(--ink-muted); font-size: 0.875rem; }
+.detail-list dd { margin: 0; overflow-wrap: anywhere; }
+.proof-link { display: inline-block; margin-top: 4px; font-size: 0.8125rem; font-weight: 600; }
+input[type="file"] { max-width: 100%; font: inherit; color: var(--ink-primary); }
+input[type="file"]::file-selector-button {
+    margin-right: 12px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer;
+    color: var(--ink-primary); background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--r-md, 6px);
+}
+@media (max-width: 520px) { .detail-list { grid-template-columns: 1fr; gap: 2px; } .detail-list dd { margin-bottom: 10px; } }
+
 [hidden] { display: none !important; }
