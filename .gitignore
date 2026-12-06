@@ -3,8 +3,9 @@
 # Temporary database connection test
 test_db.php
 
-# Private progress note (delete this line if you want to upload it)
+# Private progress note
 PROGRESS.md
+DESIGN
 
 # Real settings and passwords, if you ever keep them in a separate file
 .env
