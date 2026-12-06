@@ -1,6 +1,6 @@
 <?php
 // clerk/dashboard.php
-// Clerk home page: four count cards. Each card opens the matching page.
+// Clerk home page: count cards (each opens its page) and the latest activity.
 
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/auth.php';
@@ -38,6 +38,9 @@ $groups = [
     ]],
 ];
 
+// The five newest rows of the activity log (same function as the Activity page)
+$latest = search_activity($pdo, '', '', 5);
+
 $page_title = 'Dashboard';
 require __DIR__ . '/../includes/header.php';
 ?>
@@ -70,5 +73,24 @@ require __DIR__ . '/../includes/header.php';
         </section>
     <?php endforeach; ?>
 </div>
+
+<section class="latest-activity" aria-labelledby="latest-title">
+    <div class="latest-head">
+        <h2 id="latest-title">Latest activity</h2>
+        <a href="<?= e(BASE_URL) ?>/clerk/activity.php">See all activity</a>
+    </div>
+    <?php if (empty($latest)): ?>
+        <p class="empty"><?= icon('inbox') ?> Nothing has happened yet.</p>
+    <?php else: ?>
+        <ul class="latest-list">
+            <?php foreach ($latest as $row): ?>
+                <li>
+                    <span class="mono latest-time"><?= e(date('M j, g:i A', strtotime($row['logged_at']))) ?></span>
+                    <span><strong><?= e($row['user_name']) ?></strong> &middot; <?= e($row['details']) ?></span>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</section>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

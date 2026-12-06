@@ -1237,6 +1237,16 @@ input:disabled, select:disabled, textarea:disabled {
 .stats-admin .card > i { grid-area: icon; justify-self: start; }
 .stats-admin .stat-label { grid-area: label; min-height: 0; font-size: 0.9375rem; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--ink-primary); }
 
+/* Latest activity on the clerk dashboard: a plain list with hairlines */
+.latest-activity { margin-top: 32px; }
+.latest-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.latest-head h2 { margin: 0; }
+.latest-list { margin: 0; padding: 0; list-style: none; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--r-lg); }
+.latest-list li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); }
+.latest-list li:last-child { border-bottom: 0; }
+.latest-time { font-size: 0.8125rem; color: var(--ink-secondary); padding-top: 2px; }
+@media (max-width: 520px) { .latest-list li { grid-template-columns: 1fr; gap: 2px; } }
+
 /* Lesson-feature pages: detail lists, proof links, file input */
 .detail-list { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margin: 0 0 20px; }
 .detail-list dt { color: var(--ink-muted); font-size: 0.875rem; }
