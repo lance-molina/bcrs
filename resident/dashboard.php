@@ -10,7 +10,7 @@ require_role('resident');
 // Only MY requests, newest first.
 // reject_remarks = the remarks of the latest "reject" review of the request.
 $stmt = $pdo->prepare(
-    "SELECT cr.request_id, cr.request_no, cr.purpose, cr.status, cr.requested_at,
+    "SELECT cr.request_id, cr.request_no, cr.purpose, cr.status, cr.requested_at, cr.proof_file, cr.proof_original,
             ct.type_name, ct.fee,
             (SELECT rv.remarks
              FROM request_reviews rv
@@ -62,7 +62,10 @@ require __DIR__ . '/../includes/header.php';
                         <td class="nowrap mono" data-label="Request No."><?= e($row['request_no']) ?></td>
                         <td data-label="Certificate"><?= e($row['type_name']) ?></td>
                         <td class="text-right mono" data-label="Fee"><?= e(money($row['fee'])) ?></td>
-                        <td data-label="Purpose"><?= e($row['purpose']) ?></td>
+                        <td data-label="Purpose"><?= e($row['purpose']) ?>
+                            <?php if ($row['proof_file']): ?>
+                                <br><a class="proof-link" href="<?= e(BASE_URL) ?>/proof.php?id=<?= e($row['request_id']) ?>" target="_blank" rel="noopener"><?= icon('paperclip') ?> Proof</a>
+                            <?php endif; ?></td>
                         <td class="nowrap mono" data-label="Requested"><div class="cell"><?= e(date('M j, Y', $time)) ?><br><?= e(date('g:i A', $time)) ?></div></td>
                         <td data-label="Status">
                             <div class="cell">
@@ -74,6 +77,8 @@ require __DIR__ . '/../includes/header.php';
                         </td>
                         <td>
                             <?php if ($row['status'] === 'Pending'): ?>
+                              <div class="row-actions">
+                                <a class="btn btn-small btn-secondary" href="<?= e(BASE_URL) ?>/resident/request_edit.php?id=<?= e($row['request_id']) ?>"><?= icon('pen') ?> Edit</a>
                                 <form method="post" action="<?= e(BASE_URL) ?>/resident/request_cancel.php"
                                       data-confirm="Request <?= e($row['request_no']) ?> will be cancelled. This cannot be undone. To get the certificate you would need to send a new request."
                                       data-confirm-title="Cancel this request?" data-confirm-yes="Cancel request" data-confirm-tone="danger">
@@ -81,6 +86,9 @@ require __DIR__ . '/../includes/header.php';
                                     <input type="hidden" name="request_id" value="<?= e($row['request_id']) ?>">
                                     <button type="submit" class="btn btn-small btn-ghost-danger"><?= icon('ban') ?> Cancel</button>
                                 </form>
+                              </div>
+                            <?php elseif ($row['status'] === 'Cancelled'): ?>
+                                <a class="btn btn-small btn-ghost-danger" href="<?= e(BASE_URL) ?>/resident/request_delete.php?id=<?= e($row['request_id']) ?>"><?= icon('trash') ?> Delete</a>
                             <?php endif; ?>
                         </td>
                     </tr>

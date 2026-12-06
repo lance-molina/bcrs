@@ -1,6 +1,6 @@
 <?php
 // clerk/dashboard.php
-// Clerk home page: four count cards. Each card opens the matching page.
+// Clerk home page: count cards (each opens its page) and the latest activity.
 
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/auth.php';
@@ -22,7 +22,7 @@ $report         = monthly_report($pdo, (int) date('Y'), (int) date('n'));
 $released_count = array_sum(array_column($report, 'number_released'));
 $fees_total     = array_sum(array_column($report, 'total_fees'));
 
-// The four cards, in two groups. Each card: [icon, number, label, page it opens]
+// The six cards, in three groups. Each card: [icon, number, label, page it opens]
 $groups = [
     'Waiting for action' => ['', [
         ['hourglass-half', $pending_count,  'Pending requests',             '/clerk/pending.php'],
@@ -32,7 +32,14 @@ $groups = [
         ['file-circle-check', $released_count,    'Released this month',       '/clerk/release_log.php'],
         ['peso-sign',         money($fees_total), 'Fees collected this month', '/clerk/monthly_report.php'],
     ]],
+    'Administration' => ['stats-admin', [
+        ['users',             '', 'Users: residents and staff', '/clerk/users.php'],
+        ['clock-rotate-left', '', 'Activity: who changed what', '/clerk/activity.php'],
+    ]],
 ];
+
+// The five newest rows of the activity log (same function as the Activity page)
+$latest = search_activity($pdo, '', '', 5);
 
 $page_title = 'Dashboard';
 require __DIR__ . '/../includes/header.php';
@@ -54,7 +61,9 @@ require __DIR__ . '/../includes/header.php';
                 <?php foreach ($cards as [$icon, $number, $label, $path]): ?>
                     <a class="card" href="<?= e(BASE_URL . $path) ?>">
                         <?= icon($icon) ?>
-                        <span class="stat-number"><?= e($number) ?></span>
+                        <?php if ($number !== ''): ?>
+                            <span class="stat-number"><?= e($number) ?></span>
+                        <?php endif; ?>
                         <span class="stat-label"><?= e($label) ?></span>
                         <!-- A small arrow shows that the whole box is a link -->
                         <span class="stat-arrow" aria-hidden="true"><?= icon('arrow-right') ?></span>
@@ -64,5 +73,24 @@ require __DIR__ . '/../includes/header.php';
         </section>
     <?php endforeach; ?>
 </div>
+
+<section class="latest-activity" aria-labelledby="latest-title">
+    <div class="latest-head">
+        <h2 id="latest-title">Latest activity</h2>
+        <a href="<?= e(BASE_URL) ?>/clerk/activity.php">See all activity</a>
+    </div>
+    <?php if (empty($latest)): ?>
+        <p class="empty"><?= icon('inbox') ?> Nothing has happened yet.</p>
+    <?php else: ?>
+        <ul class="latest-list">
+            <?php foreach ($latest as $row): ?>
+                <li>
+                    <span class="mono latest-time"><?= e(date('M j, g:i A', strtotime($row['logged_at']))) ?></span>
+                    <span><strong><?= e($row['user_name']) ?></strong> &middot; <?= e($row['details']) ?></span>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</section>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

@@ -10,7 +10,7 @@ require_role('captain');
 // Only For Approval requests. forwarded_at = date of the clerk's "forward" review.
 // No user input in this query, so query() is enough.
 $requests = $pdo->query(
-    "SELECT cr.request_id, cr.request_no, cr.requested_at, cr.purpose,
+    "SELECT cr.request_id, cr.request_no, cr.requested_at, cr.purpose, cr.proof_file,
             u.full_name, r.address, ct.type_name,
             (SELECT rv.decided_at
              FROM request_reviews rv
@@ -79,7 +79,10 @@ require __DIR__ . '/../includes/header.php';
                         <td><?= e($row['full_name']) ?></td>
                         <td><?= e($row['address']) ?></td>
                         <td><?= e($row['type_name']) ?></td>
-                        <td><?= e($row['purpose']) ?></td>
+                        <td><?= e($row['purpose']) ?>
+                            <?php if ($row['proof_file']): ?>
+                                <br><a class="proof-link" href="<?= e(BASE_URL) ?>/proof.php?id=<?= e($row['request_id']) ?>" target="_blank" rel="noopener"><?= icon('paperclip') ?> Proof</a>
+                            <?php endif; ?></td>
                         <td class="nowrap mono">
                             <?php if ($forwarded !== null): ?>
                                 <?= e(date('M j, Y', $forwarded)) ?><br><?= e(date('g:i A', $forwarded)) ?>

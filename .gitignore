@@ -7,6 +7,10 @@ test_db.php
 PROGRESS.md
 DESIGN.md
 
+# Real settings and passwords, if you ever keep them in a separate file
+.env
+includes/config.local.php
+
 # Zip files, for example downloaded copies of the code
 *.zip
 
@@ -24,3 +28,12 @@ desktop.ini
 .vscode/
 .idea/
 *.swp
+
+# Tool folders and test output
+.claude/
+node_modules/
+
+# Uploaded proof files (the folder itself stays, its files do not)
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep

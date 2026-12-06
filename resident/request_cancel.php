@@ -26,7 +26,7 @@ if (!owns_request($pdo, $request_id, current_user()['id'])) {
 
 try {
     // Refused by change_status() if the request is no longer Pending
-    change_status($pdo, $request_id, 'Pending', 'Cancelled');
+    change_status($pdo, $request_id, 'Pending', 'Cancelled', null, current_user()['id']);
     flash_set('success', 'Your request was cancelled.');
 } catch (RuntimeException $e) {
     flash_set('error', $e->getMessage());

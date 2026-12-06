@@ -43,6 +43,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = find_user_by_email($pdo, $email);
 
         if ($user && password_verify($password, $user['password_hash'])) {
+            // R23: the password was right, but a suspended account cannot log in
+            if ((int) $user['is_suspended'] === 1) {
+                redirect('/suspended.php');
+            }
             login_user($user);
             flash_set('success', 'You are now logged in.');
             redirect(home_path($user['role']));

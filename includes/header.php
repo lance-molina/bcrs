@@ -20,6 +20,7 @@ $nav_menus = [
     'resident' => [
         '/resident/dashboard.php'   => 'My Requests',
         '/resident/request_new.php' => 'New Request',
+        '/resident/profile.php'     => 'My Details',
     ],
     'clerk' => [
         '/clerk/dashboard.php'      => 'Dashboard',
@@ -47,6 +48,7 @@ if ($nav_user === null) {
 $nav_icons = [
     '/resident/dashboard.php'   => 'folder-open',
     '/resident/request_new.php' => 'file-circle-plus',
+    '/resident/profile.php'     => 'id-card',
     '/clerk/dashboard.php'      => 'gauge-high',
     '/clerk/pending.php'        => 'hourglass-half',
     '/clerk/approved.php'       => 'circle-check',
@@ -60,6 +62,11 @@ $nav_icons = [
 // The file being shown, for example /bcrs/clerk/pending.php, used to highlight its menu link
 $nav_current = $_SERVER['SCRIPT_NAME'];
 
+// The edit and delete pages belong to My Requests
+if (str_ends_with($nav_current, '/resident/request_edit.php')
+    || str_ends_with($nav_current, '/resident/request_delete.php')) {
+    $nav_current = BASE_URL . '/resident/dashboard.php';
+}
 // The certificate and release pages are not in the menu. They are opened from "Approved".
 if (str_ends_with($nav_current, '/clerk/certificate.php')
     || str_ends_with($nav_current, '/clerk/release.php')) {

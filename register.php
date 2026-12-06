@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
 
     foreach (array_keys($d) as $name) {
-        $d[$name] = trim(post_string($name));
+        $d[$name] = post_text($name);
     }
 
     // Passwords are used exactly as typed (no trim)

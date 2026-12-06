@@ -18,6 +18,19 @@ function require_login(): void
         flash_set('error', 'Please log in first.');
         redirect('/login.php');
     }
+
+    // R23: a suspended or deleted user is logged out on the very next request
+    global $pdo;
+    if ($pdo instanceof PDO) {
+        $stmt = $pdo->prepare('SELECT is_suspended FROM users WHERE user_id = ?');
+        $stmt->execute([current_user()['id']]);
+        $suspended = $stmt->fetchColumn();
+
+        if ($suspended === false || (int) $suspended === 1) {
+            unset($_SESSION['user']);
+            redirect($suspended === false ? '/login.php' : '/suspended.php');
+        }
+    }
 }
 
 // Stop everyone except the given role: 'resident', 'clerk' or 'captain'.

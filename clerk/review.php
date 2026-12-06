@@ -17,7 +17,7 @@ csrf_check();
 
 $request_id = (int) post_string('request_id');
 $action     = post_string('action');
-$remarks    = trim(post_string('remarks'));
+$remarks    = post_text('remarks');
 $clerk_id   = current_user()['id'];   // from the session, never from the form
 
 // The request number, used in the messages

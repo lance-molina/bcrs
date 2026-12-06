@@ -8,7 +8,7 @@ require_once __DIR__ . '/../includes/csrf.php';
 require_role('clerk');
 
 // The search text (GET). Empty shows every Pending request.
-$search = mb_substr(get_string('q'), 0, 100);
+$search = mb_substr(get_text('q'), 0, 100);
 
 $requests = search_requests($pdo, 'Pending', $search);
 
@@ -75,7 +75,7 @@ require __DIR__ . '/../includes/header.php';
                     ?>
                     <tr<?= $is_oldest ? ' class="oldest-row"' : '' ?>>
                         <td class="nowrap">
-                            <span class="mono"><?= e($row['request_no']) ?></span>
+                            <a class="mono" href="<?= e(BASE_URL) ?>/clerk/request_view.php?id=<?= e($row['request_id']) ?>"><?= e($row['request_no']) ?></a>
                             <?php if ($is_oldest): ?>
                                 <span class="oldest-tag"><?= icon('clock') ?> Oldest</span>
                             <?php endif; ?>

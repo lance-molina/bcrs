@@ -8,7 +8,7 @@ require_role('clerk');
 
 // The search text (GET). Empty shows every Approved request.
 // approved_at (date of the captain's "approve" review) comes from search_requests().
-$search = mb_substr(get_string('q'), 0, 100);
+$search = mb_substr(get_text('q'), 0, 100);
 
 $requests = search_requests($pdo, 'Approved', $search);
 
@@ -63,7 +63,7 @@ require __DIR__ . '/../includes/header.php';
                 <?php foreach ($requests as $row): ?>
                     <?php $approved = $row['approved_at'] === null ? null : strtotime($row['approved_at']); ?>
                     <tr>
-                        <td class="nowrap mono"><?= e($row['request_no']) ?></td>
+                        <td class="nowrap"><a class="mono" href="<?= e(BASE_URL) ?>/clerk/request_view.php?id=<?= e($row['request_id']) ?>"><?= e($row['request_no']) ?></a></td>
                         <td><?= e($row['full_name']) ?></td>
                         <td><?= e($row['type_name']) ?></td>
                         <td><?= e($row['purpose']) ?></td>

@@ -1,0 +1,2 @@
+# Nobody opens a proof file by its address. proof.php checks who is asking and then sends it.
+Require all denied
